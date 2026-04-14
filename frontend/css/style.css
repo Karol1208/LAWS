@@ -497,3 +497,45 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* TOAST NOTIFICATION */
+#toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toast {
+  background: var(--card-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 16px 20px;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  opacity: 0;
+  transform: translateY(20px);
+  animation: toast-in 0.3s forwards;
+  min-width: 280px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.toast.warning { border-left: 5px solid var(--warning); }
+.toast.error { border-left: 5px solid var(--danger); }
+.toast.success { border-left: 5px solid var(--success); }
+
+.toast.fade-out {
+  animation: toast-out 0.3s forwards;
+}
+
+@keyframes toast-in {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(-10px); }
+}

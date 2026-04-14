@@ -1,6 +1,6 @@
 let map;
-let vehicleMarkers = [];
-let blockMarkers = [];
+let vehicleMarkers = {}; // Em vez de Array, usaremos objetos de chave/valor para controlar a existência
+let blockMarkers = {};
 let rotaPolyline;
 
 function markerColorByStatus(status = "") {
@@ -55,10 +55,10 @@ async function setupMap() {
 }
 
 function clearLayers() {
-  vehicleMarkers.forEach(marker => map.removeLayer(marker));
-  blockMarkers.forEach(marker => map.removeLayer(marker));
-  vehicleMarkers = [];
-  blockMarkers = [];
+  Object.values(vehicleMarkers).forEach(m => map.removeLayer(m));
+  Object.values(blockMarkers).forEach(m => map.removeLayer(m));
+  vehicleMarkers = {};
+  blockMarkers = {};
 
   if (rotaPolyline) {
     map.removeLayer(rotaPolyline);
@@ -75,16 +75,37 @@ async function refreshMapData() {
     getBloqueios()
   ]);
 
-  clearLayers();
-
-  veiculos.forEach(v => {
-    const icon = createVehicleIcon(markerColorByStatus(v.status));
-    const marker = L.marker([v.lat, v.lng], { icon })
-      .addTo(map)
-      .bindPopup(`<strong>Veículo ${v.id}</strong><br>Status: ${v.status || "N/D"}`);
-    vehicleMarkers.push(marker);
+  // =============== ATUALIZAÇÃO REATIVA DE VEÍCULOS ===============
+  const currentVeiculoIds = new Set(veiculos.map(v => v.id));
+  
+  // Remove do mapa quem sumiu da API
+  Object.keys(vehicleMarkers).forEach(id => {
+    if (!currentVeiculoIds.has(id)) {
+      map.removeLayer(vehicleMarkers[id]);
+      delete vehicleMarkers[id];
+    }
   });
 
+  // Atualiza existentes ou cria novos marcadores
+  veiculos.forEach(v => {
+    const icon = createVehicleIcon(markerColorByStatus(v.status));
+    if (vehicleMarkers[v.id]) {
+      // Diferencial: Move o marcador sem deletar o DOM
+      vehicleMarkers[v.id].setLatLng([v.lat, v.lng]);
+      vehicleMarkers[v.id].setIcon(icon);
+      vehicleMarkers[v.id].setPopupContent(`<strong>Veículo ${v.id}</strong><br>Status: ${v.status || "N/D"}`);
+    } else {
+      const marker = L.marker([v.lat, v.lng], { icon })
+        .addTo(map)
+        .bindPopup(`<strong>Veículo ${v.id}</strong><br>Status: ${v.status || "N/D"}`);
+      vehicleMarkers[v.id] = marker;
+    }
+  });
+
+  // =============== ATUALIZAÇÃO DA ROTA ===============
+  if (rotaPolyline) {
+    map.removeLayer(rotaPolyline);
+  }
   if (Array.isArray(rota) && rota.length > 1) {
     rotaPolyline = L.polyline(
       rota.map(p => [p.lat, p.lng]),
@@ -92,16 +113,31 @@ async function refreshMapData() {
     ).addTo(map);
   }
 
-  bloqueios.forEach(b => {
-    const marker = L.marker([b.lat, b.lng], { icon: createBlockIcon() })
-      .addTo(map)
-      .bindPopup(`<strong>Bloqueio</strong><br>${new Date(b.ts || Date.now()).toLocaleTimeString()}`);
-    blockMarkers.push(marker);
+  // =============== ATUALIZAÇÃO DE BLOQUEIOS ===============
+  const currentBlockKeys = new Set(bloqueios.map(b => `${b.lat},${b.lng}`));
+  
+  Object.keys(blockMarkers).forEach(key => {
+    if (!currentBlockKeys.has(key)) {
+      map.removeLayer(blockMarkers[key]);
+      delete blockMarkers[key];
+    }
   });
 
-  if (veiculos.length > 0) {
-    const group = L.featureGroup(vehicleMarkers);
-    map.fitBounds(group.getBounds().pad(0.35));
+  bloqueios.forEach(b => {
+    const key = `${b.lat},${b.lng}`;
+    if (!blockMarkers[key]) {
+      const marker = L.marker([b.lat, b.lng], { icon: createBlockIcon() })
+        .addTo(map)
+        .bindPopup(`<strong>Bloqueio</strong><br>${new Date(b.ts || Date.now()).toLocaleTimeString()}`);
+      blockMarkers[key] = marker;
+    }
+  });
+
+  // Auto-Ajuste de tela suave se o mapa acabou de "nascer"
+  if (Object.keys(vehicleMarkers).length > 0 && !window._mapBoundsConfigured) {
+    const group = L.featureGroup(Object.values(vehicleMarkers));
+    map.fitBounds(group.getBounds().pad(0.35), { animate: true });
+    window._mapBoundsConfigured = true;
   }
 
   if (typeof updateDashboardFromData === "function") {

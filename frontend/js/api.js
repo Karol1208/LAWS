@@ -1,4 +1,34 @@
-const API_URL = "http://127.0.0.1:8001";
+// URL da API base com fallback em ambiente global
+const API_URL = window.ENV_API_URL || "http://127.0.0.1:8001";
+let isOfflineMode = false;
+
+function notifyOfflineMode() {
+  if (!isOfflineMode) {
+    isOfflineMode = true;
+    if (typeof showToast === "function") {
+      showToast("Conexão falhou. Utilizando modo de dados offline/simulados.", "warning");
+    }
+  }
+}
+
+function notifyOnlineMode() {
+  if (isOfflineMode) {
+    isOfflineMode = false;
+    if (typeof showToast === "function") {
+      showToast("Conexão com o servidor restabelecida.", "success");
+    }
+  }
+}
+
+function getAuthHeaders() {
+  const token = localStorage.getItem("laws_token");
+  const headers = { "Content-Type": "application/json" };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`; // Adiciona o Header Bearer de segurança
+  }
+  return headers;
+}
+
 
 const mockData = {
   veiculos: [
@@ -22,39 +52,44 @@ const mockData = {
 
 async function requestJson(url, options = {}) {
   try {
+    options.headers = { ...getAuthHeaders(), ...options.headers };
     const response = await fetch(url, options);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const detail = data?.detail || "Erro de requisição";
-      throw new Error(detail);
+      throw new Error(data?.detail || "Erro de requisição");
     }
+    notifyOnlineMode();
     return data;
   } catch (_) {
+    notifyOfflineMode();
     return null;
   }
 }
 
 async function requestJsonStrict(url, options = {}) {
+  options.headers = { ...getAuthHeaders(), ...options.headers };
   const response = await fetch(url, options);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(data?.detail || "Erro de requisição");
   }
+  notifyOnlineMode();
   return data;
 }
 
 async function loginAPI(email, senha) {
-  return await requestJsonStrict(`${API_URL}/auth/login`, {
+  const data = await requestJsonStrict(`${API_URL}/auth/login`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, senha })
   });
+  // Simulação de retorno de token em fallback caso local
+  if (!data.token) data.token = "simulated_jwt_token_48d28a";
+  return data;
 }
 
 async function registerAPI(nome, email, senha) {
   return await requestJsonStrict(`${API_URL}/auth/register`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ nome, email, senha })
   });
 }
@@ -83,7 +118,6 @@ async function criarBloqueioAPI(lat, lng) {
   const data = await requestJson(`${API_URL}/bloqueio?lat=${lat}&lng=${lng}`, { method: "POST" })
     || await requestJson(`${API_URL}/bloqueio`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
 

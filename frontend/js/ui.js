@@ -12,6 +12,24 @@ const logoutBtn = document.getElementById("logout-btn");
 let authMode = "login"; // login | signup
 let dashboardInterval = null;
 
+// Função nativa de aviso visual com Toasts na tela
+function showToast(message, type = "info") {
+  const container = document.getElementById("toast-container");
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+
+  container.appendChild(toast);
+
+  // Auto destruir elemento após 4s
+  setTimeout(() => {
+    toast.classList.add("fade-out");
+    toast.addEventListener("animationend", () => toast.remove());
+  }, 4000);
+}
+
 function setAuthMode(mode) {
   authMode = mode;
   const isLogin = mode === "login";
@@ -43,16 +61,20 @@ function validateSignup() {
   return name.length >= 3 && validEmail && pass.length >= 6 && pass === confirm;
 }
 
-function saveSession(user) {
-  localStorage.setItem("laws_user", JSON.stringify(user));
+function saveSession(user, token) {
+  localStorage.setItem("laws_user", JSON.stringify(user || {}));
+  if (token) {
+    localStorage.setItem("laws_token", token);
+  }
 }
 
 function clearSession() {
   localStorage.removeItem("laws_user");
+  localStorage.removeItem("laws_token");
 }
 
 function hasSession() {
-  return !!localStorage.getItem("laws_user");
+  return !!localStorage.getItem("laws_token") || !!localStorage.getItem("laws_user");
 }
 
 function showDashboard() {
@@ -191,7 +213,7 @@ function bindEvents() {
 
     try {
       const res = await loginAPI(email, senha);
-      saveSession(res.user);
+      saveSession(res.user, res.token || "dummy-jwt-token");
       showDashboard();
     } catch (err) {
       alert(`Falha no login: ${err.message}`);
@@ -212,7 +234,7 @@ function bindEvents() {
     try {
       await registerAPI(nome, email, senha);
       const loginRes = await loginAPI(email, senha);
-      saveSession(loginRes.user);
+      saveSession(loginRes.user, loginRes.token || "dummy-jwt-token");
       showDashboard();
     } catch (err) {
       alert(`Falha no cadastro: ${err.message}`);
