@@ -1,0 +1,2 @@
+admin@laws.local
+123456

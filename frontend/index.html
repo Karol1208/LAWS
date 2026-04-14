@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAWS | SmartPort</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- AUTH SCREEN -->
+    <section id="auth-screen" class="screen active">
+      <div class="bg-overlay"></div>
+      <header class="top-nav">
+        <div class="brand">
+          <div class="brand-logo">LAWS</div>
+        </div>
+        <nav class="menu">
+          <a href="#" class="menu-link">HOME</a>
+          <a href="#" class="menu-link">ABOUT US</a>
+          <a href="#" class="menu-link">CONTACT</a>
+          <button id="nav-auth-toggle" class="menu-link active-btn">LOG IN</button>
+        </nav>
+      </header>
+
+      <main class="auth-main">
+        <div class="auth-card">
+          <h1 id="auth-title">Log in</h1>
+
+          <form id="login-form" class="auth-form active-form">
+            <div class="field">
+              <input id="login-username" type="text" placeholder="Username" />
+            </div>
+            <div class="field password-field">
+              <input id="login-password" type="password" placeholder="Password" />
+              <button type="button" class="toggle-pass" data-target="login-password">👁</button>
+            </div>
+            <div class="form-row">
+              <label class="remember">
+                <input id="remember-me" type="checkbox" />
+                <span>Remember Me</span>
+              </label>
+              <a href="#" class="small-link">Forgot Password?</a>
+            </div>
+            <button type="submit" class="primary-btn">Log in</button>
+          </form>
+
+          <form id="signup-form" class="auth-form">
+            <div class="field">
+              <input id="signup-name" type="text" placeholder="Full Name" />
+            </div>
+            <div class="field">
+              <input id="signup-email" type="email" placeholder="Email Address" />
+            </div>
+            <div class="form-row form-row-2">
+              <div class="field password-field">
+                <input id="signup-password" type="password" placeholder="Password" />
+                <button type="button" class="toggle-pass" data-target="signup-password">👁</button>
+              </div>
+              <div class="field password-field">
+                <input id="signup-confirm-password" type="password" placeholder="Confirm Password" />
+                <button type="button" class="toggle-pass" data-target="signup-confirm-password">👁</button>
+              </div>
+            </div>
+            <button type="submit" class="primary-btn">Create Account</button>
+          </form>
+
+          <div class="auth-switch">
+            <span id="auth-switch-prefix">or</span>
+            <button id="auth-switch-btn" type="button">Sign up</button>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- DASHBOARD SCREEN -->
+    <section id="dashboard-screen" class="screen">
+      <header class="dash-header">
+        <div class="dash-brand">
+          <strong>SmartPort Dashboard</strong>
+          <span>Porto Ponta da Madeira</span>
+        </div>
+        <div class="dash-metrics">
+          <span>Veículos Ativos: <b id="kpi-veiculos">0</b></span>
+          <span>Bloqueios Atuais: <b id="kpi-bloqueios">0</b></span>
+          <span>Missões em Andamento: <b id="kpi-missoes">0</b></span>
+        </div>
+        <button id="logout-btn" class="ghost-btn">Sair</button>
+      </header>
+
+      <main class="dash-layout">
+        <aside class="left-panel">
+          <div class="nav-side card">
+            <button class="side-tab-btn active" data-side-tab="real-time">Transmissão em tempo real</button>
+            <button class="side-tab-btn" data-side-tab="routing">Roteamento inteligente</button>
+            <button class="side-tab-btn" data-side-tab="events">Eventos operacionais</button>
+            <button class="side-tab-btn" data-side-tab="vehicle">Veículo</button>
+            <button class="side-tab-btn" data-side-tab="analytics">Painel de análise</button>
+          </div>
+
+          <div id="side-content-real-time" class="side-tab-content active">
+            <div class="card">
+              <h3>Status Operacional</h3>
+              <div class="status-list">
+                <p>Veículos Ativos <b id="status-veiculos">0</b></p>
+                <p>Rotas em Execução <b id="status-rotas">0</b></p>
+                <p>Bloqueios Atuais <b id="status-bloqueios">0</b></p>
+              </div>
+            </div>
+          </div>
+
+          <div id="side-content-routing" class="side-tab-content">
+            <div class="card">
+              <h3>Roteamento Inteligente</h3>
+              <p>Rotas ativas: <b id="analise-rotas">0</b></p>
+              <p>Tempo Médio: <b id="tempo-medio">12 min</b></p>
+              <button id="btn-recalcular-side" class="primary-btn small full">Recalcular Rota</button>
+            </div>
+          </div>
+
+          <div id="side-content-events" class="side-tab-content">
+            <div class="card">
+              <h3>Eventos Operacionais</h3>
+              <ul id="alert-list"></ul>
+            </div>
+          </div>
+
+          <div id="side-content-vehicle" class="side-tab-content">
+            <div class="card">
+              <h3>Veículo</h3>
+              <p>Veículos monitorados: <b id="analise-veiculos">0</b></p>
+              <p>Em rota: <b id="util-em-rota">0</b></p>
+              <p>Parado: <b id="util-parado">0</b></p>
+              <p>Manutenção: <b id="util-manutencao">0</b></p>
+            </div>
+          </div>
+
+          <div id="side-content-analytics" class="side-tab-content">
+            <div class="card">
+              <h3>Painel de Análise</h3>
+              <p>Alertas ativos: <b id="analise-alertas">0</b></p>
+              <p>Tarefas concluídas hoje: <b id="tarefas-concluidas">34</b></p>
+            </div>
+          </div>
+        </aside>
+
+        <section class="map-panel">
+          <div class="map-toolbar">
+            <input id="search-input" type="text" placeholder="Buscar veículo, rota ou área..." />
+            <button id="btn-bloqueio" class="primary-btn small">+ Adicionar Bloqueio</button>
+          </div>
+          <div id="map"></div>
+          <div class="bottom-cards">
+            <div class="mini-card">
+              <h4>Veículos em Campo</h4>
+              <div id="veiculos-list"></div>
+            </div>
+            <div class="mini-card">
+              <h4>Missões Ativas</h4>
+              <div id="missoes-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="right-panel">
+          <div class="card">
+            <h3>Utilização de Veículos</h3>
+            <p>Em Rota: <b id="util-em-rota">0</b></p>
+            <p>Parado: <b id="util-parado">0</b></p>
+            <p>Manutenção: <b id="util-manutencao">0</b></p>
+          </div>
+          <div class="card">
+            <h3>Tráfego em Tempo Real</h3>
+            <p id="trafego-nivel">Nível: Moderado</p>
+            <div class="traffic-bar">
+              <span></span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Ações</h3>
+            <button id="btn-recalcular" class="primary-btn small full">Recalcular Rota</button>
+            <button id="btn-refresh" class="ghost-btn small full">Atualizar Dados</button>
+          </div>
+        </aside>
+      </main>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

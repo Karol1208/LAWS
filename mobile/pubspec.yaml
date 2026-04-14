@@ -1,0 +1,6 @@
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^0.13.6
+  flutter_map: ^6.1.0
+  latlong2: ^0.9.0

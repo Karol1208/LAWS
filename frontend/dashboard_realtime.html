@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAWS | Transmissão em Tempo Real</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <section id="dashboard-screen" class="screen active">
+    <header class="dash-header">
+      <div class="dash-brand">
+        <strong>SmartPort Dashboard</strong>
+        <span>Porto Ponta da Madeira</span>
+      </div>
+      <div class="dash-metrics">
+        <span>Veículos Ativos: <b id="kpi-veiculos">0</b></span>
+        <span>Bloqueios Atuais: <b id="kpi-bloqueios">0</b></span>
+        <span>Missões em Andamento: <b id="kpi-missoes">0</b></span>
+      </div>
+      <button id="logout-btn" class="ghost-btn" onclick="location.href='index.html'">Sair</button>
+    </header>
+
+    <main class="dash-layout">
+      <aside class="left-panel">
+        <div class="nav-side card">
+          <a class="side-tab-btn active" href="dashboard_realtime.html">Transmissão em tempo real</a>
+          <a class="side-tab-btn" href="dashboard_roteamento.html">Roteamento inteligente</a>
+          <a class="side-tab-btn" href="dashboard_eventos.html">Eventos operacionais</a>
+          <a class="side-tab-btn" href="dashboard_veiculo.html">Veículo</a>
+          <a class="side-tab-btn" href="dashboard_analise.html">Painel de análise</a>
+        </div>
+
+        <div class="card">
+          <h3>Status Operacional</h3>
+          <div class="status-list">
+            <p>Veículos Ativos <b id="status-veiculos">0</b></p>
+            <p>Rotas em Execução <b id="status-rotas">0</b></p>
+            <p>Bloqueios Atuais <b id="status-bloqueios">0</b></p>
+          </div>
+        </div>
+      </aside>
+
+      <section class="map-panel">
+        <div class="map-toolbar">
+          <input id="search-input" type="text" placeholder="Buscar veículo, rota ou área..." />
+          <button id="btn-bloqueio" class="primary-btn small">+ Adicionar Bloqueio</button>
+        </div>
+        <div id="map"></div>
+      </section>
+
+      <aside class="right-panel">
+        <div class="card">
+          <h3>Tráfego em Tempo Real</h3>
+          <p id="trafego-nivel">Nível: Moderado</p>
+          <div class="traffic-bar"><span></span></div>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
