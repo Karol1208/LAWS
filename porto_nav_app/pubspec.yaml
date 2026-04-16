@@ -1,0 +1,42 @@
+name: porto_nav_app
+description: MVP de roteirização em tempo real para o Porto de Ponta da Madeira
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # HTTP Requests (OSRM)
+  http: ^1.2.0
+  
+  # Mapas locais (Self-hosted)
+  flutter_map: ^6.1.0
+  latlong2: ^0.9.0
+  
+  # Geolocation (GPS High Accurancy)
+  geolocator: ^11.0.0
+  
+  # Dependency Injection
+  get_it: ^7.6.7
+  shared_preferences: ^2.5.5
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  path_provider: ^2.1.5
+  flutter_map_cache: ^1.5.2
+  dio_cache_interceptor_db_store: ^6.0.0
+  dio_cache_interceptor: ^3.5.1
+  dio: ^5.9.2
+  dio_cache_interceptor_hive_store: ^4.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
